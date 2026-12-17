@@ -335,6 +335,8 @@ export const config = {
 
 The login page validates `?from=` as an internal path before redirecting back (see the `returnTo` hardening rule). RLS in the database stays the real access control — `proxy.ts` only gates navigation.
 
+**Session lifetime.** Supabase never ends a session by itself. Once the database is connected, `Read` `${CLAUDE_PLUGIN_ROOT}/skills/auth-sessions/SKILL.md` and set the limits from `policy.json` → `auth` (default 7 days / 24 hours): the Dashboard settings on the Pro plan, the `expire-sessions` pg_cron migration on Free. Write the migration, don't apply it to production; report which way you chose and what the user still has to do.
+
 ### 11. Verify
 
 ```bash

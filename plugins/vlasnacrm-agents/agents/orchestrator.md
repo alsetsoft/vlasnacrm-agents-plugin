@@ -67,6 +67,7 @@ They live in `.vlasnacrm/` at the project root — **not** under `.claude/`: Cla
     "highlightMatches": true,
     "archivedAtEnd": true
   },
+  "auth": { "sessionMaxDays": 7, "sessionIdleHours": 24 },  // apps with a login; omit for a site without one (see auth-sessions)
   "data": { "supabaseKeys": "env" },  // "inline" — public URL + publishable key inlined in the client file
   "seo": { "enabled": false },        // true
   "qa": { "enabled": true, "blocking": false },  // visual QA; viewports/dark/loginPath optional (see visual-qa)
@@ -115,6 +116,7 @@ Goal: make the agents follow what the project already decided — derived from i
 | `lists.pageSizes` / `persistPageSize` / `count` | page-size hook or constant, `count:` option in list fetchers |
 | `lists.searchDebounceMs` / `searchMode` / `highlightMatches` | the debounce constant, the search helper (per word vs phrase), a highlight component |
 | `lists.archivedAtEnd` | `order("archived"…)` first in list fetchers |
+| `auth.sessionMaxDays` / `sessionIdleHours` | a migration that deletes from `auth.sessions`, a note about the Dashboard session limits, a client rule (logout at the end of the shift). Nothing found → sessions probably never end: say so in the report and suggest `auth-sessions`, don't write it as if it were in place |
 | `data.supabaseKeys` / `seo.enabled` | where the Supabase client reads its keys; metadata/OG usage |
 
    A value with no evidence → the profile default, marked `"(assumed)"` in the report (not in the JSON).
@@ -229,6 +231,7 @@ All profiles:
 
 - **Density over decoration**: compact 32px controls (`h-8` inputs/selects/buttons — the button size whose class is `h-8`), tight spacing, a whole record card fits on one laptop screen without scrolling. Gradients, glows and entrance animations are off unless asked for.
 - **Desktop-first**, usable down to tablet; mobile cards only when `ui.mobileCards` is true.
+- **Sessions end**: 7 days at most, 24 hours without activity, enforced on the server — Supabase alone keeps a login forever. Load `auth-sessions` whenever a project gets a login; tell the user the default and suggest confirming it with their client.
 - **Auth-gated**: app screens live in an `(app)` route group behind auth, login in `(auth)`. Page titles via metadata, no SEO work (no JSON-LD/OG/canonical).
 - **Localize everything** the user sees per `locale`/`timezone`/`currency`: labels, date/number/money formatting, calendar widgets.
 
@@ -246,6 +249,7 @@ The detailed rules for data-heavy screens live **once**, in the plugin's skills 
 | `dashboard-charts` | builds a dashboard, KPI row, report or chart |
 | `master-detail-tabs` | a record card with tabs, related records or history |
 | `export-print` | Excel/CSV export/import, printing, user-editable templates |
+| `auth-sessions` | adds or changes login, logout, 2FA or session rules; first build of any app behind a login |
 | `e2e-crud` | writes e2e tests (feature CRUD/relations, bug-fix regressions) or sets up Playwright/CI |
 | `test-docs` | builds the testers' PDF from the e2e suite (what's new, relationship map, test cases, regressions, gaps) |
 
