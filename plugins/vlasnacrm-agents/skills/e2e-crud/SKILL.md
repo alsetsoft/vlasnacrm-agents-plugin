@@ -284,6 +284,7 @@ From the project's policy and the pattern skills — test the behaviour users re
 | Relationships | every FK the UI exposes: pick the parent in the child's form, see the child from the parent's card; "create X from Y" flows from `relations.yaml` incl. their limits (cannot exceed what's left) |
 | Documents with lines (`document-lines`) | totals = formula; reopening a saved document doesn't change its numbers; removing a line updates totals |
 | Bulk actions (`bulk-actions`) | confirmation shows the server count; result toast; only the selected scope changed |
+| Sessions (`auth-sessions`) | DB test: sessions over the limits are deleted with their refresh tokens, the rest stay |
 | Permissions | a non-admin can't do the admin-only action (UI hidden/disabled and the server refuses) |
 
 Keep `@smoke` small (one create + one edit per core entity, ~2–4 min total).
