@@ -280,6 +280,7 @@ From the project's policy and the pattern skills — test the behaviour users re
 | List (`crud-list`) | opens with rows; search by two words in any order finds the created record; new record appears; archived hidden by default and shown (at the end) with "Show archived" |
 | Create (`crud-form`) | required-field validation messages; create → lands per `forms.afterCreate` + success toast; **double click on Create → exactly one record** |
 | Edit | change a field → Save → stays per `forms.afterSave`, toast, value persists after reload |
+| Long text (`crud-form`, hardening 9) | each free-text field that a card, a feed or a list shows: save one 200-letter word (no spaces, no hyphens) → where it is shown, it stays inside its card, entry or cell: `expectTextFits` below |
 | Archive / delete | confirm dialog; archived record disappears from new selections in other forms but still opens |
 | Relationships | every FK the UI exposes: pick the parent in the child's form, see the child from the parent's card; "create X from Y" flows from `relations.yaml` incl. their limits (cannot exceed what's left) |
 | Documents with lines (`document-lines`) | totals = formula; reopening a saved document doesn't change its numbers; removing a line updates totals |
@@ -288,6 +289,21 @@ From the project's policy and the pattern skills — test the behaviour users re
 | Permissions | a non-admin can't do the admin-only action (UI hidden/disabled and the server refuses) |
 
 Keep `@smoke` small (one create + one edit per core entity, ~2–4 min total).
+
+The long-text check, in `fixtures.ts` — `value` is the element that shows the text, `box` the card, feed entry or cell around it:
+
+```ts
+export async function expectTextFits(value: Locator, box: Locator) {
+  const v = await value.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const spills = getComputedStyle(el).overflowX === "visible" && el.scrollWidth > el.clientWidth + 1;
+    return { left: r.left, right: r.right, spills };
+  });
+  const b = (await box.boundingBox())!;
+  expect(v.spills, "довгий текст має переноситись або обрізатись, а не виходити за свій блок").toBe(false);
+  expect(v.left >= b.x - 1 && v.right <= b.x + b.width + 1, "довгий текст має лишатись у межах картки").toBe(true);
+}
+```
 
 ## Regression tests for bug fixes (always)
 

@@ -108,7 +108,7 @@ Check the code against each `policy.json` key with an observable footprint. `for
 
 ### 10. Hardening (forms and lists)
 
-The hardening greps live in the `crud-form` and `crud-list` Audit tables (double submit, Radix Select wipe, negative numbers, native date inputs, unsafe search interpolation, open redirect, archived options, range errors, truncation). Run them for every form/list in scope.
+The hardening greps live in the `crud-form` and `crud-list` Audit tables (double submit, Radix Select wipe, negative numbers, native date inputs, unsafe search interpolation, open redirect, archived options, range errors, truncation, long text). Run them for every form/list in scope, and the long-text rows for every block that shows text a person typed (feeds, notes, history).
 
 ### 11. Canon conformance
 

@@ -1,6 +1,6 @@
 ---
 name: visual-qa
-description: Opens the running app in a headless browser (Playwright) and checks what code review can't see — screenshots at laptop/desktop/tablet sizes in light and dark, "the whole card fits a laptop screen without scrolling" for forms, horizontal overflow, console errors, failed requests, and accessibility (axe-core, WCAG 2.2 AA). Then looks at the screenshots and grades hierarchy, alignment and density. Read-only: never edits code, never submits forms, never writes data. Run after `design-reviewer` for any change that touches UI.
+description: Opens the running app in a headless browser (Playwright) and checks what code review can't see — screenshots at laptop/desktop/tablet sizes in light and dark, "the whole card fits a laptop screen without scrolling" for forms, horizontal overflow, text that sticks out of its block, console errors, failed requests, and accessibility (axe-core, WCAG 2.2 AA). Then looks at the screenshots and grades hierarchy, alignment and density. Read-only: never edits code, never submits forms, never writes data. Run after `design-reviewer` for any change that touches UI.
 tools: Read, Write, Bash, Grep, Glob
 model: sonnet
 ---
@@ -85,11 +85,14 @@ Machine checks (from `results.json`):
 |-------|-----------|-----------|
 | `form` scrolls vertically on the `budget` viewport (`SCROLL +Npx`) | BLOCKER | — |
 | horizontal page scroll (`H-SCROLL`) on any viewport | BLOCKER | BLOCKER |
+| text sticks out of its block (`TEXT-OVERFLOW xN`; `textOverflow` in `results.json` names the block and the first words) | WARN | WARN |
 | `pageerror`, HTTP 5xx, `REDIRECTED-TO-LOGIN` with valid credentials | BLOCKER | BLOCKER |
 | console errors, HTTP 4xx (not 401 before login) | WARN | WARN |
 | axe `critical` | BLOCKER | BLOCKER |
 | axe `serious` | WARN | WARN |
 | settle time > 3 s on a list (skeleton → data) | WARN | — |
+
+`TEXT-OVERFLOW`: a long word or URL runs out of its block or under the block next to it; the fix is the long-text rule (`crud-form`, hardening 9). Open the screenshot before you report it. You see only the data that exists: when no record on the page holds long text, a clean result proves nothing, and the long-text e2e test is the check.
 
 With `qa.blocking: false` report BLOCKERs as "would block". Skip findings already explained by the decision log in `conventions.md`.
 

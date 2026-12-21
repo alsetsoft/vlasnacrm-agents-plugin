@@ -18,6 +18,7 @@ description: Record cards with tabs and related data — tabs that keep editor s
 - A server function returns the related set for a record (`linked_records(p_kind, p_id)`): parent chain up to the root and the tree below it, with edges (`parent_kind`, `parent_id`) and `is_current`. Adding a new linked type = one branch in that function + a label/href entry in one client map.
 - Presentation: compact cards (type · number · date · status color · amount), grouped by depth, current one highlighted; click → the record with `?from=` so Close returns here.
 - Child lists inside a card (payments of an invoice, items of a group) reuse the shared data table in a compact variant with their own empty state and a "+ Add" that navigates to the child's create route with the parent prefilled.
+- Text that a person typed stays inside its block in every part of a card: an entry of a notes, visits or activity feed, a history value, a related-record card. Apply the long-text rule (`crud-form`, hardening 9), so that one long word never runs under the block next to it.
 
 ## History / audit
 
@@ -38,3 +39,4 @@ description: Record cards with tabs and related data — tabs that keep editor s
 | related-record links without `?from=` / without validation on the target | WARN |
 | audit rows written from the client with client-provided author/time; UPDATE/DELETE allowed on the audit table | BLOCKER |
 | a second history/audit UI implementation | WARN (Consistency Rule) |
+| a feed entry, history value or related card that shows user-typed text without the long-text rule (`crud-form`, hardening 9) | WARN |

@@ -50,6 +50,7 @@ src/app/<entity>/[id]/page.tsx   → /<entity>/:id    (edit)
 6. **Option lists.** ≤ ~60 static options → `Select`; longer static → searchable select (keyboard highlight, scroll to selected); server-side tables → async combobox with server search (one shared picker per entity type).
 7. **Identifiers.** Phones/IDs validated and normalized on blur in one shared input; unchanged legacy values are not re-validated (old records must stay saveable); codes with leading zeros stay strings.
 8. **Unsaved changes.** A dirty form warns before in-app navigation and `beforeunload`; actions that leave the screen ("open linked record", "create from this") save first.
+9. **Long text.** Text that a person typed (a note, a comment, a visit or activity entry, an address, a name) can be one 200-character word or a pasted URL. By default it does not wrap: it sticks out of its block and runs under the neighbouring card. Every element that shows such a value wraps it with `wrap-anywhere` (Tailwind ≥ 4.1; older: `break-words`, plus `min-w-0` on the flex/grid child that holds it), together with `whitespace-pre-wrap` when the typed line breaks are kept. A value that must stay on one line (a card title, a header, a chip) gets `min-w-0` + `truncate` + the tooltip mechanism of `crud-list` instead. `overflow-hidden` on the card is not a fix: it hides the rest of the text.
 
 ## Audit (reviewer)
 
@@ -66,3 +67,5 @@ src/app/<entity>/[id]/page.tsx   → /<entity>/:id    (edit)
 | form selects from tables with `archived` offering archived options for new choices | WARN |
 | `toLocaleString()` / `toLocaleDateString()` without the project's formatter/locale; hard-coded English strings under a non-English locale | WARN |
 | no `Skeleton` while loading in edit mode | WARN |
+| `whitespace-pre-wrap` / `whitespace-pre-line` with no `wrap-anywhere` / `break-words` on the element or its wrapper | BLOCKER |
+| a user-typed text value (note, comment, description, address, feed entry) rendered with neither a wrap class nor `truncate`; `truncate` or `break-words` inside a flex/grid child without `min-w-0` | WARN |
