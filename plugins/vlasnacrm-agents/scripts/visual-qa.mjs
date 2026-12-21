@@ -55,6 +55,40 @@ async function resolvePath(page, r) {
   return page.url() === before ? null : new URL(page.url()).pathname + new URL(page.url()).search;
 }
 
+// Text that sticks out of the block it belongs to: a long word or URL that does not wrap, or a flex child that cannot shrink.
+// Not counted: clipped text (truncate, line-clamp, sr-only), anything inside a horizontal scroller (a wide table)
+// and boxes placed outside their parent on purpose (absolute, fixed). Runs in the page.
+const findTextOverflow = () => {
+  const SKIP = "svg, input, textarea, select, script, style, noscript, template";
+  const hits = new Map();
+  const range = document.createRange();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.nodeValue.trim() || node.parentElement.closest(SKIP)) continue;
+    range.selectNodeContents(node);
+    const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+    if (!rects.length) continue;
+    const left = Math.min(...rects.map((r) => r.left));
+    const right = Math.max(...rects.map((r) => r.right));
+    for (let el = node.parentElement; el && el !== document.body; el = el.parentElement) {
+      const cs = getComputedStyle(el);
+      if (cs.display === "inline" || cs.display === "contents") continue;
+      if (cs.visibility !== "visible" || cs.overflowX !== "visible") break;
+      const box = el.getBoundingClientRect();
+      const px = Math.round(Math.max(right - box.right, box.left - left));
+      if (px > 1) {
+        if ((hits.get(el)?.px ?? 0) < px) hits.set(el, { px, text: node.nodeValue.trim().slice(0, 40) });
+        break;
+      }
+      if (cs.position === "absolute" || cs.position === "fixed") break;
+    }
+  }
+  return [...hits].slice(0, 5).map(([el, hit]) => ({
+    element: el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") + [...el.classList].slice(0, 3).map((c) => `.${c}`).join(""),
+    ...hit,
+  }));
+};
+
 const results = [];
 const slug = (s) => s.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "root";
 
@@ -88,6 +122,7 @@ for (const r of cfg.routes) {
       item.verticalScroll = m.scrollH > m.innerH + 4;
       item.horizontalScroll = m.scrollW > m.clientW + 1;
       item.overflowPx = Math.max(0, m.scrollH - m.innerH);
+      item.textOverflow = await page.evaluate(findTextOverflow);
       item.loginRedirect = new URL(page.url()).pathname.startsWith(cfg.auth?.loginPath ?? "/login") && !p.startsWith(cfg.auth?.loginPath ?? "/login");
       const base = path.join(out, `${slug(r.path)}__${vp.name}__${theme}`);
       await page.screenshot({ path: base + ".png" });
@@ -116,6 +151,7 @@ for (const it of results) {
   if (it.loginRedirect) flags.push("REDIRECTED-TO-LOGIN");
   if (it.kind === "form" && it.verticalScroll && viewports.find((v) => v.name === it.viewport)?.budget) flags.push(`SCROLL +${it.overflowPx}px`);
   if (it.horizontalScroll) flags.push("H-SCROLL");
+  if (it.textOverflow?.length) flags.push(`TEXT-OVERFLOW x${it.textOverflow.length}`);
   if (it.consoleErrors?.length) flags.push(`CONSOLE x${it.consoleErrors.length}`);
   if (it.failedRequests?.length) flags.push(`HTTP x${it.failedRequests.length}`);
   if (it.axe?.length) flags.push(`AXE ${it.axe.map((a) => a.id).join(",")}`);

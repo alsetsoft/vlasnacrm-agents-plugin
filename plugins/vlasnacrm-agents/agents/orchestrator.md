@@ -271,6 +271,7 @@ These are generic bugs that QA keeps finding in CRUD apps — one line each here
 7. **`returnTo` navigation**: when a card opened from another record should return there, accept only internal paths (`/…`, not `//` or a scheme) — never an open redirect.
 8. **Truncated text** (`truncate`) gets a tooltip with the full value (one global mechanism, not ad-hoc `title` everywhere).
 9. **Keyboard & a11y** (component-builder → *Keyboard & accessibility*): one `useHotkey` hook matching letters by physical key (non-Latin layouts); `Ctrl/⌘+S` submits through the submit lock, `/` focuses search, `Esc` = Close; clickable rows contain a real `<Link>`; sortable headers carry `aria-sort`; skip link + focus to `<h1>` after navigation; visible focus rings; status never by color alone.
+10. **Long text**: text that a person typed (note, comment, visit or activity entry, address, name) wraps inside its own block (`wrap-anywhere`, or `break-words` + `min-w-0` on the flex/grid child) or is truncated with the tooltip; one long word or a pasted URL never runs under the neighbouring card. The e2e suite saves one 200-letter word in each free-text field, and `visual-qa` flags text that sticks out of its block (`TEXT-OVERFLOW`).
 
 ## Database Snapshot Rule (enforce whenever the schema changes)
 

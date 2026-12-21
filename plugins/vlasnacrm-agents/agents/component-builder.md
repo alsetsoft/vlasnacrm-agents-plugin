@@ -46,7 +46,7 @@ Orchestrator gives you: the user's request, the profile + `policy.json`, the des
 
 ## Hardening (data screens)
 
-The CRUD hardening rules (submit lock, Radix Select wipe, non-negative numbers, localized dates, archived references, option lists, `returnTo`, truncation, identifiers, unsaved changes) are in the `crud-form` and `crud-list` skills — implement all of them in every form/list you touch.
+The CRUD hardening rules (submit lock, Radix Select wipe, non-negative numbers, localized dates, archived references, option lists, `returnTo`, truncation, long text, identifiers, unsaved changes) are in the `crud-form` and `crud-list` skills — implement all of them in every form/list you touch.
 
 ## Pattern fixes (fix the pattern, not the instance)
 

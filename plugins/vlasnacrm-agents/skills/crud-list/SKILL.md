@@ -57,7 +57,7 @@ export function useContacts(query: ContactsQuery) {
 ## Cells
 
 - Dates: `whitespace-nowrap` + the shared date formatter. Money: right-aligned, `tabular-nums`, shared money formatter (or amount + separate currency column). Codes/numbers: `tabular-nums`; identifiers with leading zeros stay strings.
-- Long text: `block max-w-* truncate`; the full value in a tooltip from **one** global mechanism (no hand-added `title` on top of it).
+- Long text: `block max-w-* truncate`; the full value in a tooltip from **one** global mechanism (no hand-added `title` on top of it). A cell that shows the whole text on several lines (a comment column) wraps it by the long-text rule (`crud-form`, hardening 9).
 - Empty value: `—`. Status: the shared status badge.
 
 ## Audit (reviewer)
